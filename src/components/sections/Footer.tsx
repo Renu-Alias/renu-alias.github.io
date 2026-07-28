@@ -79,7 +79,7 @@ const Footer = () => {
   return (
     <motion.section
       id="contact"
-      className="relative w-full overflow-hidden px-4 sm:px-6"
+      className="relative mx-auto w-full max-w-container overflow-hidden px-4 sm:px-6 pt-section pb-12 sm:pb-16 md:pb-20"
       variants={sectionVariants}
       initial="hidden"
       whileInView="visible"
