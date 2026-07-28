@@ -74,6 +74,8 @@ const Projects = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
+            onClick={() => window.open(project.link, '_blank', 'noopener')}
+            className="cursor-pointer"
           >
             <Card>
               <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-5">
@@ -106,14 +108,9 @@ const Projects = () => {
                   </div>
 
                   <div className="mt-6 flex items-center gap-4">
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-mono text-xs uppercase tracking-[0.25em] text-accent transition hover:text-primary"
-                    >
+                    <span className="font-mono text-xs uppercase tracking-[0.25em] text-accent/60">
                       View on GitHub →
-                    </a>
+                    </span>
                   </div>
                 </div>
               </div>

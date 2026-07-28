@@ -118,7 +118,8 @@ const Certifications = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
-            className="h-full"
+            className="h-full cursor-pointer"
+            onClick={() => setModalId(cert.id)}
           >
             <Card className="flex flex-col border-l-[3px] border-l-accent h-full w-full min-h-[180px]">
               {/* Issuer header */}
