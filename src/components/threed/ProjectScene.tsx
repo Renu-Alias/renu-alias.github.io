@@ -1,111 +1,42 @@
 import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
 
 interface ProjectSceneProps {
   index: number;
   className?: string;
 }
 
-// 3D wireframe shapes generated mathematically
-function getShapeVerticesAndEdges(index: number) {
+// Generate exact Three.js 3D wireframe line segments
+function getThreeWireframeLines(index: number) {
   const shapeType = index % 5;
+  let geo: THREE.BufferGeometry;
 
   if (shapeType === 0) {
-    // Torus Knot approximation / Ring Lattice
-    const vertices: [number, number, number][] = [];
-    const edges: [number, number][] = [];
-    const p = 2, q = 3, N = 32;
-    for (let i = 0; i < N; i++) {
-      const u = (i / N) * Math.PI * 2;
-      const r = 0.6 + 0.25 * Math.cos(q * u);
-      const x = r * Math.cos(p * u);
-      const y = r * Math.sin(p * u);
-      const z = 0.35 * Math.sin(q * u);
-      vertices.push([x, y, z]);
-    }
-    for (let i = 0; i < N; i++) {
-      edges.push([i, (i + 1) % N]);
-      edges.push([i, (i + 3) % N]);
-    }
-    return { vertices, edges };
+    geo = new THREE.TorusKnotGeometry(0.75, 0.22, 32, 8);
+  } else if (shapeType === 1) {
+    geo = new THREE.OctahedronGeometry(1.0, 0);
+  } else if (shapeType === 2) {
+    geo = new THREE.SphereGeometry(0.95, 8, 8);
+  } else if (shapeType === 3) {
+    geo = new THREE.BoxGeometry(1.1, 1.1, 1.1, 3, 3, 3);
+  } else {
+    geo = new THREE.TorusGeometry(0.7, 0.28, 12, 16);
   }
 
-  if (shapeType === 1) {
-    // Octahedron
-    const vertices: [number, number, number][] = [
-      [0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]
-    ];
-    const edges: [number, number][] = [
-      [0, 2], [0, 3], [0, 4], [0, 5],
-      [1, 2], [1, 3], [1, 4], [1, 5],
-      [2, 4], [4, 3], [3, 5], [5, 2]
-    ];
-    return { vertices, edges };
+  const wireframeGeo = new THREE.WireframeGeometry(geo);
+  const pos = wireframeGeo.attributes.position.array as Float32Array;
+  const lines: Array<[[number, number, number], [number, number, number]]> = [];
+
+  for (let i = 0; i < pos.length; i += 6) {
+    lines.push([
+      [pos[i], pos[i + 1], pos[i + 2]],
+      [pos[i + 3], pos[i + 4], pos[i + 5]]
+    ]);
   }
 
-  if (shapeType === 2) {
-    // Icosahedron / Geodesic Sphere
-    const phi = (1 + Math.sqrt(5)) / 2;
-    const a = 0.7, b = a / phi;
-    const vertices: [number, number, number][] = [
-      [-b, a, 0], [b, a, 0], [-b, -a, 0], [b, -a, 0],
-      [0, -b, a], [0, b, a], [0, -b, -a], [0, b, -a],
-      [a, 0, -b], [a, 0, b], [-a, 0, -b], [-a, 0, b]
-    ];
-    const edges: [number, number][] = [
-      [0, 1], [0, 5], [0, 7], [0, 10], [0, 11],
-      [1, 5], [1, 7], [1, 8], [1, 9],
-      [2, 3], [2, 4], [2, 6], [2, 10], [2, 11],
-      [3, 4], [3, 6], [3, 8], [3, 9],
-      [4, 5], [4, 9], [4, 11],
-      [5, 9], [5, 11],
-      [6, 7], [6, 8], [6, 10],
-      [7, 8], [7, 10],
-      [8, 9], [10, 11]
-    ];
-    return { vertices, edges };
-  }
-
-  if (shapeType === 3) {
-    // Hyper-Cube / Cage
-    const s = 0.75;
-    const vertices: [number, number, number][] = [
-      [-s, -s, -s], [s, -s, -s], [s, s, -s], [-s, s, -s],
-      [-s, -s, s], [s, -s, s], [s, s, s], [-s, s, s],
-      [-s * 0.5, -s * 0.5, -s * 0.5], [s * 0.5, -s * 0.5, -s * 0.5], [s * 0.5, s * 0.5, -s * 0.5], [-s * 0.5, s * 0.5, -s * 0.5],
-      [-s * 0.5, -s * 0.5, s * 0.5], [s * 0.5, -s * 0.5, s * 0.5], [s * 0.5, s * 0.5, s * 0.5], [-s * 0.5, s * 0.5, s * 0.5]
-    ];
-    const edges: [number, number][] = [
-      [0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7],
-      [8, 9], [9, 10], [10, 11], [11, 8], [12, 13], [13, 14], [14, 15], [15, 12], [8, 12], [9, 13], [10, 14], [11, 15],
-      [0, 8], [1, 9], [2, 10], [3, 11], [4, 12], [5, 13], [6, 14], [7, 15]
-    ];
-    return { vertices, edges };
-  }
-
-  // Torus / Ring
-  const vertices: [number, number, number][] = [];
-  const edges: [number, number][] = [];
-  const R = 0.7, r = 0.28, N = 12, M = 8;
-  for (let i = 0; i < N; i++) {
-    const u = (i / N) * Math.PI * 2;
-    for (let j = 0; j < M; j++) {
-      const v = (j / M) * Math.PI * 2;
-      const x = (R + r * Math.cos(v)) * Math.cos(u);
-      const y = (R + r * Math.cos(v)) * Math.sin(u);
-      const z = r * Math.sin(v);
-      vertices.push([x, y, z]);
-    }
-  }
-  for (let i = 0; i < N; i++) {
-    for (let j = 0; j < M; j++) {
-      const idx = i * M + j;
-      const nextJ = i * M + ((j + 1) % M);
-      const nextI = ((i + 1) % N) * M + j;
-      edges.push([idx, nextJ]);
-      edges.push([idx, nextI]);
-    }
-  }
-  return { vertices, edges };
+  geo.dispose();
+  wireframeGeo.dispose();
+  return lines;
 }
 
 const ProjectScene = ({ index = 0, className = '' }: ProjectSceneProps) => {
@@ -121,7 +52,7 @@ const ProjectScene = ({ index = 0, className = '' }: ProjectSceneProps) => {
     let rx = 0, ry = 0, rz = 0;
     const speedX = 0.005 + (index % 3) * 0.002;
     const speedY = 0.008 + (index % 2) * 0.003;
-    const { vertices, edges } = getShapeVerticesAndEdges(index);
+    const lines = getThreeWireframeLines(index);
 
     let isVisible = true;
     const observer = new IntersectionObserver(([entry]) => {
@@ -154,46 +85,37 @@ const ProjectScene = ({ index = 0, className = '' }: ProjectSceneProps) => {
         const cosY = Math.cos(ry), sinY = Math.sin(ry);
         const cosZ = Math.cos(rz), sinZ = Math.sin(rz);
 
-        const projected: [number, number][] = [];
         const fov = Math.min(w, h) * 0.55;
         const cx = w / 2;
         const cy = h / 2;
 
-        for (const [vx, vy, vz] of vertices) {
+        const rotateAndProject = (pt: [number, number, number]): [number, number] => {
+          const [vx, vy, vz] = pt;
           // Rotate X
-          let y1 = vy * cosX - vz * sinX;
-          let z1 = vy * sinX + vz * cosX;
+          const y1 = vy * cosX - vz * sinX;
+          const z1 = vy * sinX + vz * cosX;
           // Rotate Y
-          let x2 = vx * cosY + z1 * sinY;
-          let z2 = -vx * sinY + z1 * cosY;
+          const x2 = vx * cosY + z1 * sinY;
+          const z2 = -vx * sinY + z1 * cosY;
           // Rotate Z
-          let x3 = x2 * cosZ - y1 * sinZ;
-          let y3 = x2 * sinZ + y1 * cosZ;
+          const x3 = x2 * cosZ - y1 * sinZ;
+          const y3 = x2 * sinZ + y1 * cosZ;
 
           const dist = 2.4;
           const scale = fov / (z2 + dist);
-          projected.push([cx + x3 * scale, cy + y3 * scale]);
-        }
+          return [cx + x3 * scale, cy + y3 * scale];
+        };
 
-        ctx.strokeStyle = 'rgba(230, 57, 70, 0.4)';
+        ctx.strokeStyle = 'rgba(230, 57, 70, 0.45)';
         ctx.lineWidth = 1.2;
 
-        for (const [i1, i2] of edges) {
-          const p1 = projected[i1];
-          const p2 = projected[i2];
-          if (p1 && p2) {
-            ctx.beginPath();
-            ctx.moveTo(p1[0], p1[1]);
-            ctx.lineTo(p2[0], p2[1]);
-            ctx.stroke();
-          }
-        }
-
-        ctx.fillStyle = 'rgba(230, 57, 70, 0.8)';
-        for (const p of projected) {
+        for (const [pt1, pt2] of lines) {
+          const p1 = rotateAndProject(pt1);
+          const p2 = rotateAndProject(pt2);
           ctx.beginPath();
-          ctx.arc(p[0], p[1], 1.8, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(p1[0], p1[1]);
+          ctx.lineTo(p2[0], p2[1]);
+          ctx.stroke();
         }
       }
 
