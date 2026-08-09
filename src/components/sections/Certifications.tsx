@@ -106,7 +106,7 @@ const Certifications = () => {
       className="relative mx-auto max-w-container px-4 sm:px-6 py-section"
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
     >
       <SectionHeader num="04" title="Certifications" />
 
@@ -117,7 +117,7 @@ const Certifications = () => {
             variants={cardVariant(i)}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
             className="h-full cursor-pointer"
             onClick={() => setModalId(cert.id)}
           >

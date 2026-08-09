@@ -19,7 +19,6 @@ function App() {
   useEffect(() => {
     /* Preload 3D chunks immediately (don't wait for RAF) */
     import('./components/threed/PersistentScene');
-    import('./components/threed/ProjectScene');
 
     /* Defer 3D mount until after first paint */
     const id = requestAnimationFrame(() => setShow3d(true));

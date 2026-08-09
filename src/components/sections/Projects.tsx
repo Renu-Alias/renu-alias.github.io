@@ -1,9 +1,7 @@
-import React, { Suspense } from 'react';
 import { motion } from 'framer-motion';
 import SectionHeader from '../shared/SectionHeader';
 import Card from '../shared/Card';
-
-const ProjectScene = React.lazy(() => import('../threed/ProjectScene'));
+import ProjectScene from '../threed/ProjectScene';
 
 const projectData = [
   {
@@ -44,10 +42,10 @@ const projectData = [
 ];
 
 const cardVariant = (i: number) => ({
-  hidden: { opacity: 0, x: i % 2 === 0 ? -40 : 40, y: 20 },
+  hidden: { opacity: 0, y: 30 },
   visible: {
-    opacity: 1, x: 0, y: 0,
-    transition: { duration: 0.7, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }
+    opacity: 1, y: 0,
+    transition: { duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }
   }
 });
 
@@ -59,10 +57,10 @@ const Projects = () => {
     <motion.section
       id="projects"
       className="mx-auto max-w-container px-4 sm:px-6 py-section"
-      initial={{ opacity: 0, x: -20 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true, amount: 0.15 }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
     >
       <SectionHeader num="03" title="Projects" />
 
@@ -73,30 +71,28 @@ const Projects = () => {
             variants={cardVariant(i)}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
             onClick={() => window.open(project.link, '_blank', 'noopener')}
             className="cursor-pointer"
           >
             <Card>
               <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-5">
-                <div className="relative h-32 sm:h-40 overflow-hidden rounded-xl border border-white/10 bg-pitch lg:col-span-2 lg:h-auto">
-                  <Suspense fallback={<div className="absolute inset-0 bg-white/[0.02] animate-pulse" />}>
-                    <ProjectScene index={shapeForIndex[i]} />
-                  </Suspense>
+                <div className="relative h-36 sm:h-44 overflow-hidden rounded-xl border border-white/10 bg-pitch lg:col-span-2 lg:h-auto min-h-[140px]">
+                  <ProjectScene index={shapeForIndex[i]} />
                 </div>
 
                 <div className="lg:col-span-3">
                   <span className="font-mono text-label text-accent">
                     Project 0{i + 1}
                   </span>
-                  <h3 className="mt-2 font-display text-display-card font-bold text-primary transition-all duration-400 hover:tracking-wider">
+                  <h3 className="mt-2 font-display text-display-card font-bold text-primary transition-all duration-300 hover:text-accent">
                     {project.name}
                   </h3>
-                  <p className="mt-4 font-mono text-body text-muted leading-relaxed">
+                  <p className="mt-3 font-mono text-body text-muted leading-relaxed">
                     {project.description}
                   </p>
 
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     {project.tags.map((tag) => (
                       <span
                         key={tag}
@@ -107,8 +103,8 @@ const Projects = () => {
                     ))}
                   </div>
 
-                  <div className="mt-6 flex items-center gap-4">
-                    <span className="font-mono text-xs uppercase tracking-[0.25em] text-accent/60">
+                  <div className="mt-5 flex items-center gap-4">
+                    <span className="font-mono text-xs uppercase tracking-[0.25em] text-accent/80 hover:text-accent transition-colors">
                       View on GitHub →
                     </span>
                   </div>

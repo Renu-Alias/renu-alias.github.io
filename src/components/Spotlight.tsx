@@ -54,31 +54,26 @@ const Spotlight = () => {
   }, []);
 
   useEffect(() => {
-    const onOver = () => { targetRadiusRef.current = HOVER_RADIUS; };
-    const onOut = () => { targetRadiusRef.current = DEFAULT_RADIUS; };
-    let debounceTimer: ReturnType<typeof setTimeout>;
-
-    const attach = () => {
-      document.querySelectorAll(interactiveSelectors.join(',')).forEach((el) => {
-        el.addEventListener('mouseover', onOver);
-        el.addEventListener('mouseout', onOut);
-      });
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest(interactiveSelectors.join(','))) {
+        targetRadiusRef.current = HOVER_RADIUS;
+      }
     };
-    attach();
 
-    const observer = new MutationObserver(() => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(attach, 100);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const handleMouseOut = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest(interactiveSelectors.join(','))) {
+        targetRadiusRef.current = DEFAULT_RADIUS;
+      }
+    };
+
+    document.addEventListener('mouseover', handleMouseOver);
+    document.addEventListener('mouseout', handleMouseOut);
 
     return () => {
-      observer.disconnect();
-      clearTimeout(debounceTimer);
-      document.querySelectorAll(interactiveSelectors.join(',')).forEach((el) => {
-        el.removeEventListener('mouseover', onOver);
-        el.removeEventListener('mouseout', onOut);
-      });
+      document.removeEventListener('mouseover', handleMouseOver);
+      document.removeEventListener('mouseout', handleMouseOut);
     };
   }, []);
 

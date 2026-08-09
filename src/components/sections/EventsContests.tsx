@@ -154,7 +154,7 @@ const EventsContests = () => {
       className="mx-auto max-w-container px-4 sm:px-6 py-section"
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
     >
       <SectionHeader num="06" title="Events & Contests" />
 
@@ -184,7 +184,7 @@ const EventsContests = () => {
               variants={cardVariant}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
               className="event-card flex-shrink-0 w-[80vw] sm:w-[70vw] md:w-[55vw] lg:w-[42vw] xl:w-[36vw] 2xl:w-[420px]"
             >
               <div className="group relative h-full rounded-2xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-sm transition-all duration-300 hover:border-accent/40 hover:bg-white/[0.04] hover:-translate-y-1">

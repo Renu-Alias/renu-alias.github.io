@@ -384,7 +384,7 @@ const CyberBg = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 pointer-events-none select-none"
+      className="fixed inset-0 pointer-events-none select-none z-0"
       style={{ willChange: 'transform' }}
     />
   );

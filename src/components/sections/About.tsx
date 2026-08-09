@@ -28,7 +28,7 @@ const About = () => (
     className="mx-auto max-w-container px-4 sm:px-6 py-section"
     initial="hidden"
     whileInView="visible"
-    viewport={{ once: true, amount: 0.15 }}
+    viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
   >
     <div className="relative z-10">
       <SectionHeader num="01" title="About Me" />
@@ -39,7 +39,7 @@ const About = () => (
       variants={container}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
     >
       <motion.div className="lg:col-span-3" variants={itemLeft}>
         <p className="font-mono text-body text-primary/85">
@@ -82,7 +82,7 @@ const About = () => (
             variants={container}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
           >
             <motion.div
               className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3"

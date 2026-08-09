@@ -49,7 +49,7 @@ const Achievements = () => {
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
     >
       <SectionHeader num="05" title="Achievements" />
 
@@ -68,7 +68,7 @@ const Achievements = () => {
               variants={itemVariant(i)}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
             >
               <div
                 className="absolute -left-[1.125rem] sm:-left-[1.875rem] top-7 h-4 w-4 rounded-full bg-accent shadow-[0_0_12px_rgba(230,57,70,0.5)] node-pulse"
