@@ -57,8 +57,8 @@ function App() {
       <Spotlight />
       <Navbar />
 
-      {/* 3D background — only on desktop, loaded after paint */}
-      {show3d && !isMobile && (
+      {/* 3D background — loaded after paint */}
+      {show3d && (
         <React.Suspense fallback={null}>
           <PersistentScene />
         </React.Suspense>

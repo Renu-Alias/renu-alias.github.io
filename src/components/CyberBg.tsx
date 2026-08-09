@@ -298,37 +298,7 @@ const CyberBg = () => {
         c.fillRect(sx - s.size / 2, sy - s.size / 2, s.size, s.size);
       }
 
-      // Layer 2: Pixel Squares (additive, independent random drift)
-      c.save();
-      c.globalCompositeOperation = 'lighter';
-      for (const sq of squares) {
-        sq.phase += sq.speed;
 
-        // Gentle random wander — each square drifts independently
-        if (Math.random() < 0.006) sq.vx = rand(-0.024, 0.024);
-        if (Math.random() < 0.006) sq.vy = rand(-0.018, 0.018);
-        const driftX = Math.cos(sq.phase * sq.drift) * 0.024;
-        const driftY = Math.sin(sq.phase * (sq.drift + 0.7)) * 0.024;
-        sq.y += sq.vy + driftY + rand(-0.004, 0.004) + smoothMY * sq.mouseWeight * 0.10;
-        sq.x += sq.vx + driftX + smoothMX * sq.mouseWeight * 0.8;
-
-        // Wrap instead of reset — seamless loop
-        if (sq.y < -30) sq.y = h + rand(0, 40);
-        if (sq.y > h + 40) sq.y = rand(-30, 10);
-        if (sq.x < -30) sq.x = w * 0.4 + rand(0, 20);
-        if (sq.x > w * 0.45) sq.x = rand(-20, 10);
-
-        // Mild opacity shimmer (never fully fades)
-        const sqAlpha = 0.18 + Math.sin(sq.phase * 0.6 + sq.size) * 0.06;
-
-        const glowSize = sq.size * 2;
-        c.fillStyle = `rgba(255,59,77,${sqAlpha * 0.02})`;
-        c.fillRect(sq.x - glowSize / 2, sq.y - glowSize / 2, glowSize, glowSize);
-
-        c.fillStyle = `rgba(255,59,77,${sqAlpha * 0.18})`;
-        c.fillRect(sq.x - sq.size / 2, sq.y - sq.size / 2, sq.size, sq.size);
-      }
-      c.restore();
 
       // Layer 5: Embers (additive, no canvas filter — draw two circles for soft glow)
       c.save();

@@ -25,11 +25,25 @@ const interestItem = {
 const About = () => (
   <motion.section
     id="about"
-    className="mx-auto max-w-container px-4 sm:px-6 py-section"
+    className="relative mx-auto max-w-container px-4 sm:px-6 py-section overflow-hidden rounded-3xl"
     initial="hidden"
     whileInView="visible"
     viewport={{ once: true, amount: 0.05, margin: "0px 0px -50px 0px" }}
   >
+    {/* Scoped Square Tile Grid Background for About Me section */}
+    <div
+      className="pointer-events-none absolute inset-0 opacity-25"
+      style={{
+        backgroundImage: [
+          'linear-gradient(rgba(245,245,245,0.04) 1px, transparent 1px)',
+          'linear-gradient(90deg, rgba(245,245,245,0.04) 1px, transparent 1px)',
+        ].join(', '),
+        backgroundSize: '64px 64px',
+        maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)',
+        WebkitMaskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)',
+      }}
+    />
+
     <div className="relative z-10">
       <SectionHeader num="01" title="About Me" />
     </div>

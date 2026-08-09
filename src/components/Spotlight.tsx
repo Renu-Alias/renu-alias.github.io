@@ -92,6 +92,7 @@ const Spotlight = () => {
               opacity: s.opacity,
             }}
           />
+        ))}
       </div>
 
       <div ref={glowRef} className="absolute inset-0 will-change-[background]" />

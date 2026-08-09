@@ -12,15 +12,15 @@ function getThreeWireframeLines(index: number) {
   let geo: THREE.BufferGeometry;
 
   if (shapeType === 0) {
-    geo = new THREE.TorusKnotGeometry(0.75, 0.22, 32, 8);
+    geo = new THREE.TorusKnotGeometry(0.92, 0.26, 32, 8);
   } else if (shapeType === 1) {
-    geo = new THREE.OctahedronGeometry(1.0, 0);
+    geo = new THREE.OctahedronGeometry(1.22, 0);
   } else if (shapeType === 2) {
-    geo = new THREE.SphereGeometry(0.95, 8, 8);
+    geo = new THREE.SphereGeometry(1.15, 8, 8);
   } else if (shapeType === 3) {
-    geo = new THREE.BoxGeometry(1.1, 1.1, 1.1, 3, 3, 3);
+    geo = new THREE.BoxGeometry(1.3, 1.3, 1.3, 3, 3, 3);
   } else {
-    geo = new THREE.TorusGeometry(0.7, 0.28, 12, 16);
+    geo = new THREE.TorusGeometry(0.85, 0.32, 12, 16);
   }
 
   const wireframeGeo = new THREE.WireframeGeometry(geo);
@@ -85,7 +85,7 @@ const ProjectScene = ({ index = 0, className = '' }: ProjectSceneProps) => {
         const cosY = Math.cos(ry), sinY = Math.sin(ry);
         const cosZ = Math.cos(rz), sinZ = Math.sin(rz);
 
-        const fov = Math.min(w, h) * 0.55;
+        const fov = Math.min(w, h) * 0.70;
         const cx = w / 2;
         const cy = h / 2;
 
@@ -106,8 +106,8 @@ const ProjectScene = ({ index = 0, className = '' }: ProjectSceneProps) => {
           return [cx + x3 * scale, cy + y3 * scale];
         };
 
-        ctx.strokeStyle = 'rgba(230, 57, 70, 0.45)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(230, 57, 70, 0.55)';
+        ctx.lineWidth = 1.5;
 
         for (const [pt1, pt2] of lines) {
           const p1 = rotateAndProject(pt1);
