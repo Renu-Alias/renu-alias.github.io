@@ -7,7 +7,7 @@ interface ProjectSceneProps {
 
 // 3D wireframe shapes generated mathematically
 function getShapeVerticesAndEdges(index: number) {
-  const shapeType = Math.abs(index) % 5;
+  const shapeType = index % 5;
 
   if (shapeType === 0) {
     // Torus Knot approximation / Ring Lattice
@@ -45,7 +45,7 @@ function getShapeVerticesAndEdges(index: number) {
   if (shapeType === 2) {
     // Icosahedron / Geodesic Sphere
     const phi = (1 + Math.sqrt(5)) / 2;
-    const a = 0.75, b = a / phi;
+    const a = 0.7, b = a / phi;
     const vertices: [number, number, number][] = [
       [-b, a, 0], [b, a, 0], [-b, -a, 0], [b, -a, 0],
       [0, -b, a], [0, b, a], [0, -b, -a], [0, b, -a],
@@ -118,110 +118,82 @@ const ProjectScene = ({ index = 0, className = '' }: ProjectSceneProps) => {
     if (!ctx) return;
 
     let animId = 0;
-    let rx = 0.4, ry = 0.2, rz = 0.1;
-    const speedX = 0.006 + (index % 3) * 0.002;
-    const speedY = 0.009 + (index % 2) * 0.003;
+    let rx = 0, ry = 0, rz = 0;
+    const speedX = 0.005 + (index % 3) * 0.002;
+    const speedY = 0.008 + (index % 2) * 0.003;
     const { vertices, edges } = getShapeVerticesAndEdges(index);
 
     let isVisible = true;
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
-    }, { threshold: 0.01 });
+    }, { threshold: 0.05 });
     observer.observe(canvas);
 
-    const updateBounds = () => {
-      const parent = canvas.parentElement;
+    const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const width = rect.width || (parent ? parent.clientWidth : 200);
-      const height = rect.height || (parent ? parent.clientHeight : 160);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.width = Math.max(width * dpr, 100);
-      canvas.height = Math.max(height * dpr, 100);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
     };
 
-    updateBounds();
-    window.addEventListener('resize', updateBounds);
+    resize();
+    window.addEventListener('resize', resize);
 
     const render = () => {
       if (isVisible) {
-        const w = canvas.clientWidth || (canvas.parentElement?.clientWidth ?? 200);
-        const h = canvas.clientHeight || (canvas.parentElement?.clientHeight ?? 160);
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
 
-        if (w > 0 && h > 0) {
-          ctx.clearRect(0, 0, w, h);
+        rx += speedX;
+        ry += speedY;
+        rz += 0.003;
 
-          // Subtle ambient grid backdrop
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-          ctx.lineWidth = 1;
-          const gridSize = 24;
-          for (let x = 0; x < w; x += gridSize) {
+        const cosX = Math.cos(rx), sinX = Math.sin(rx);
+        const cosY = Math.cos(ry), sinY = Math.sin(ry);
+        const cosZ = Math.cos(rz), sinZ = Math.sin(rz);
+
+        const projected: [number, number][] = [];
+        const fov = Math.min(w, h) * 0.55;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        for (const [vx, vy, vz] of vertices) {
+          // Rotate X
+          let y1 = vy * cosX - vz * sinX;
+          let z1 = vy * sinX + vz * cosX;
+          // Rotate Y
+          let x2 = vx * cosY + z1 * sinY;
+          let z2 = -vx * sinY + z1 * cosY;
+          // Rotate Z
+          let x3 = x2 * cosZ - y1 * sinZ;
+          let y3 = x2 * sinZ + y1 * cosZ;
+
+          const dist = 2.4;
+          const scale = fov / (z2 + dist);
+          projected.push([cx + x3 * scale, cy + y3 * scale]);
+        }
+
+        ctx.strokeStyle = 'rgba(230, 57, 70, 0.4)';
+        ctx.lineWidth = 1.2;
+
+        for (const [i1, i2] of edges) {
+          const p1 = projected[i1];
+          const p2 = projected[i2];
+          if (p1 && p2) {
             ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, h);
+            ctx.moveTo(p1[0], p1[1]);
+            ctx.lineTo(p2[0], p2[1]);
             ctx.stroke();
           }
-          for (let y = 0; y < h; y += gridSize) {
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(w, y);
-            ctx.stroke();
-          }
+        }
 
-          rx += speedX;
-          ry += speedY;
-          rz += 0.002;
-
-          const cosX = Math.cos(rx), sinX = Math.sin(rx);
-          const cosY = Math.cos(ry), sinY = Math.sin(ry);
-          const cosZ = Math.cos(rz), sinZ = Math.sin(rz);
-
-          const projected: [number, number, number][] = [];
-          const fov = Math.min(w, h) * 0.52;
-          const cx = w / 2;
-          const cy = h / 2;
-
-          for (const [vx, vy, vz] of vertices) {
-            // Rotate X
-            let y1 = vy * cosX - vz * sinX;
-            let z1 = vy * sinX + vz * cosX;
-            // Rotate Y
-            let x2 = vx * cosY + z1 * sinY;
-            let z2 = -vx * sinY + z1 * cosY;
-            // Rotate Z
-            let x3 = x2 * cosZ - y1 * sinZ;
-            let y3 = x2 * sinZ + y1 * cosZ;
-
-            const dist = 2.4;
-            const scale = fov / (z2 + dist);
-            projected.push([cx + x3 * scale, cy + y3 * scale, z2]);
-          }
-
-          // Draw edges with depth opacity
-          for (const [i1, i2] of edges) {
-            const p1 = projected[i1];
-            const p2 = projected[i2];
-            if (p1 && p2) {
-              const avgZ = (p1[2] + p2[2]) / 2;
-              const alpha = Math.max(0.15, Math.min(0.65, 0.45 - avgZ * 0.15));
-              ctx.strokeStyle = `rgba(230, 57, 70, ${alpha})`;
-              ctx.lineWidth = 1.4;
-              ctx.beginPath();
-              ctx.moveTo(p1[0], p1[1]);
-              ctx.lineTo(p2[0], p2[1]);
-              ctx.stroke();
-            }
-          }
-
-          // Draw glowing node vertices
-          for (const p of projected) {
-            const alpha = Math.max(0.3, Math.min(0.95, 0.6 - p[2] * 0.2));
-            ctx.fillStyle = `rgba(230, 57, 70, ${alpha})`;
-            ctx.beginPath();
-            ctx.arc(p[0], p[1], 2.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
+        ctx.fillStyle = 'rgba(230, 57, 70, 0.8)';
+        for (const p of projected) {
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], 1.8, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
@@ -232,7 +204,7 @@ const ProjectScene = ({ index = 0, className = '' }: ProjectSceneProps) => {
 
     return () => {
       cancelAnimationFrame(animId);
-      window.removeEventListener('resize', updateBounds);
+      window.removeEventListener('resize', resize);
       observer.disconnect();
     };
   }, [index]);
@@ -246,5 +218,4 @@ const ProjectScene = ({ index = 0, className = '' }: ProjectSceneProps) => {
 };
 
 export default ProjectScene;
-
 
