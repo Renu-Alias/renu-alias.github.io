@@ -92,17 +92,6 @@ const Spotlight = () => {
               opacity: s.opacity,
             }}
           />
-        ))}
-        <div
-          className="absolute inset-0 opacity-30"
-          style={{
-            backgroundImage: [
-              'linear-gradient(rgba(245,245,245,0.035) 1px, transparent 1px)',
-              'linear-gradient(90deg, rgba(245,245,245,0.035) 1px, transparent 1px)',
-            ].join(', '),
-            backgroundSize: '80px 80px',
-          }}
-        />
       </div>
 
       <div ref={glowRef} className="absolute inset-0 will-change-[background]" />
