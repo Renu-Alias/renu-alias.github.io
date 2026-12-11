@@ -25,7 +25,8 @@ const events: EventItem[] = [
     name: 'ICPC AlgoQueen 2026',
     date: '2026',
     description: 'An algorithmic contest featuring problem-solving under time constraints, with a focus on data structures, algorithms and mathematical optimization.',
-    hasCert: false
+    hasCert: true,
+    certFiles: ['/certificates/j.png']
   },
 
   {
