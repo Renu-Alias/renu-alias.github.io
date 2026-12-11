@@ -19,6 +19,7 @@ const certs: Cert[] = [
   { id: '4', title: 'Java (Basic)', issuer: 'HackerRank', issuerShort: 'HackerRank', date: 'June 2026', category: 'foundational' },
   { id: '5', title: 'SQL (Basic)', issuer: 'HackerRank', issuerShort: 'HackerRank', date: 'October 2025', category: 'foundational' },
   { id: '6', title: 'Programming in Java', issuer: 'NPTEL', issuerShort: 'NPTEL', date: 'April 2026', category: 'foundational' },
+  { id: '7', title: 'Intro to Machine Learning', issuer: 'Kaggle', issuerShort: 'Kaggle', date: 'December 2026', category: 'foundational' },
 ];
 
 const certImages: Record<string, string> = {
@@ -28,6 +29,7 @@ const certImages: Record<string, string> = {
   '4': '/certificates/4.png',
   '5': '/certificates/5.png',
   '6': '/certificates/6.png',
+  '7': '/certificates/7.png',
 };
 
 const AnthropicLogo = () => (
