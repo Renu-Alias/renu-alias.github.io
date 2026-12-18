@@ -14,16 +14,7 @@ const milestones = [
     date: '2024',
     description: 'Attested CEFR C2 proficiency on the Cambridge LinguaSkill Business examination, demonstrating mastery-level command of professional English communication across reading, writing, listening, and speaking.'
   },
-  {
-    title: "GSSoC '26 Contributor",
-    date: '2026',
-    description: 'GirlScript Summer of Code — contributed to real-world open-source projects under the Open Source Track, collaborating with maintainers through structured pull requests, code reviews, and feature development.'
-  },
-  {
-    title: "SSoC '26 Contributor",
-    date: '2026',
-    description: 'Social Summer of Code — actively contributed to community-focused open-source initiatives, building tools for social impact and following collaborative development workflows.'
-  }
+
 ];
 
 const itemVariant = (i: number) => ({
