@@ -60,10 +60,10 @@ const About = () => (
           A BTech CS student who spends most of my time understanding how software
           systems work behind the scenes. While I&apos;ve worked across different
           areas of development, I naturally gravitate toward backend engineering,
-          system design, and AI-powered applications.
+          system design and AI-powered applications.
         </p>
         <p className="mt-6 font-mono text-body text-primary/70">
-          My toolkit spans Python, Java, JavaScript, and C. I build full-stack web
+          My toolkit spans Python, Java, JavaScript, SQL and C. I build full-stack web
           applications, explore mobile development, and actively learn AI/ML concepts
           including RAG, LLMs, and scalable AI systems. I&apos;m driven by understanding
           not just how to build, but why systems are architected the way they are —
