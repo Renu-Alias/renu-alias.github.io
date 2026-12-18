@@ -25,12 +25,12 @@ const categoryOrder: CategoryId[] = ['languages', 'frameworks', 'databases', 'to
 
 const skillNodes: SkillNode[] = [
   { name: 'Python', category: 'languages', x: 13, y: 24 },
-  { name: 'C', category: 'languages', x: 28, y: 14 },
+  { name: 'C', category: 'languages', x: 30, y: 22 },
   { name: 'C++', category: 'languages', x: 43, y: 26 },
   { name: 'JavaScript', category: 'languages', x: 61, y: 16 },
   { name: 'Java', category: 'languages', x: 77, y: 24 },
   { name: 'TypeScript', category: 'languages', x: 90, y: 10 },
-  { name: 'Dart', category: 'languages', x: 18, y: 48 },
+  { name: 'Dart', category: 'languages', x: 22, y: 51 },
   { name: 'HTML', category: 'languages', x: 37, y: 44 },
   { name: 'CSS', category: 'languages', x: 55, y: 43 },
   { name: 'React', category: 'frameworks', x: 68, y: 46 },
@@ -41,15 +41,15 @@ const skillNodes: SkillNode[] = [
   { name: 'Oracle', category: 'databases', x: 32, y: 66 },
   { name: 'MySQL', category: 'databases', x: 46, y: 80 },
   { name: 'MongoDB', category: 'databases', x: 30, y: 90 },
-  { name: 'Linux', category: 'tools', x: 10, y: 42 },
+  { name: 'Linux', category: 'tools', x: 6, y: 40 },
   { name: 'Git', category: 'tools', x: 21, y: 32 },
   { name: 'GitHub', category: 'tools', x: 46, y: 56 },
   { name: 'Google AI Studio', category: 'tools', x: 62, y: 32 },
   { name: 'Canva', category: 'tools', x: 75, y: 52 },
   { name: 'Figma', category: 'tools', x: 88, y: 56 },
   { name: 'VS Code', category: 'tools', x: 10, y: 56 },
-  { name: 'Jupyter', category: 'tools', x: 36, y: 68 },
-  { name: 'Supabase', category: 'tools', x: 24, y: 20 },
+  { name: 'Jupyter', category: 'tools', x: 2, y: 70 },
+  { name: 'Supabase', category: 'tools', x: 20, y: 11 },
   { name: 'AWS', category: 'infrastructure', x: 57, y: 85 },
   { name: 'GCP', category: 'infrastructure', x: 69, y: 87 },
   { name: 'Vercel', category: 'infrastructure', x: 81, y: 88 },
@@ -57,7 +57,7 @@ const skillNodes: SkillNode[] = [
   { name: 'Leadership', category: 'soft', x: 10, y: 90 },
   { name: 'Collaboration', category: 'soft', x: 36, y: 8 },
   { name: 'Adaptability', category: 'soft', x: 58, y: 8 },
-  { name: 'Problem-solving', category: 'soft', x: 90, y: 20 }
+  { name: 'Problem-solving', category: 'soft', x: 95, y: 80 }
 ];
 
 const domainLinks = categoryOrder.flatMap((category) => {
