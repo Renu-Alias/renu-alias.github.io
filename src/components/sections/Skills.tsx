@@ -29,6 +29,7 @@ const skillNodes: SkillNode[] = [
   { name: 'C++', category: 'languages', x: 43, y: 26 },
   { name: 'JavaScript', category: 'languages', x: 61, y: 16 },
   { name: 'Java', category: 'languages', x: 77, y: 24 },
+  { name: 'TypeScript', category: 'languages', x: 90, y: 10 },
   { name: 'Dart', category: 'languages', x: 18, y: 48 },
   { name: 'HTML', category: 'languages', x: 37, y: 44 },
   { name: 'CSS', category: 'languages', x: 55, y: 43 },
@@ -48,6 +49,7 @@ const skillNodes: SkillNode[] = [
   { name: 'Figma', category: 'tools', x: 88, y: 56 },
   { name: 'VS Code', category: 'tools', x: 10, y: 56 },
   { name: 'Jupyter', category: 'tools', x: 36, y: 68 },
+  { name: 'Supabase', category: 'tools', x: 24, y: 20 },
   { name: 'AWS', category: 'infrastructure', x: 57, y: 85 },
   { name: 'GCP', category: 'infrastructure', x: 69, y: 87 },
   { name: 'Vercel', category: 'infrastructure', x: 81, y: 88 },
@@ -69,6 +71,8 @@ const ambientLinks: Array<readonly [string, string]> = [
   ['C++', 'HTML'],
   ['JavaScript', 'React'],
   ['JavaScript', 'Node.js'],
+  ['JavaScript', 'TypeScript'],
+  ['TypeScript', 'React'],
   ['CSS', 'Figma'],
   ['React', 'Canva'],
   ['Node.js', 'Express.js'],
@@ -81,6 +85,7 @@ const ambientLinks: Array<readonly [string, string]> = [
   ['GCP', 'Claude'],
   ['Linux', 'VS Code'],
   ['VS Code', 'Jupyter'],
+  ['Jupyter', 'Supabase'],
   ['Leadership', 'Collaboration'],
   ['Collaboration', 'Adaptability'],
   ['Adaptability', 'Problem-solving'],
@@ -93,6 +98,7 @@ const brandColors: Record<string, string> = {
   C: '#A8B9CC',
   'C++': '#00599C',
   JavaScript: '#F7DF1E',
+  TypeScript: '#3178C6',
   Java: '#E76F00',
   Dart: '#0175C2',
   HTML: '#E34F26',
@@ -113,6 +119,7 @@ const brandColors: Record<string, string> = {
   Figma: '#F24E1E',
   'VS Code': '#007ACC',
   Jupyter: '#F37626',
+  Supabase: '#3FCF8E',
   AWS: '#FF9900',
   GCP: '#4285F4',
   Vercel: '#F5F5F5',
@@ -323,6 +330,18 @@ const SkillLogo = ({ name, active }: { name: string; active: boolean }) => {
           <text x="66" y="20" textAnchor="middle" fill={color} className="font-mono text-[10.5px] font-black uppercase tracking-[0.14em]" opacity={muted}>
             {name}
           </text>
+        </svg>
+      );
+    case 'TypeScript':
+      return (
+        <svg viewBox="0 0 24 24" className="h-full w-full" aria-hidden="true">
+          <path fill="#3178C6" fillOpacity={muted} d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z" />
+        </svg>
+      );
+    case 'Supabase':
+      return (
+        <svg viewBox="0 0 24 24" className="h-full w-full" aria-hidden="true">
+          <path fill="#3FCF8E" fillOpacity={muted} d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z" />
         </svg>
       );
     case 'VS Code':
