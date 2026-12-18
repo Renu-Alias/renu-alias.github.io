@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-const STAR_COUNT = 150;
+const STAR_COUNT    = 150;
 const DEFAULT_RADIUS = 260;
-const HOVER_RADIUS = 380;
-const LERP_SPEED = 0.06;
+const HOVER_RADIUS   = 380;
+const LERP_SPEED     = 0.06;
 const interactiveSelectors = ['a', 'button', 'input', 'textarea', 'select', '[role="button"]'];
 
 const stars = Array.from({ length: STAR_COUNT }, (_, i) => ({
@@ -16,11 +16,14 @@ const stars = Array.from({ length: STAR_COUNT }, (_, i) => ({
 const Spotlight = () => {
   const maskRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef(0);
+  const rafRef  = useRef(0);
 
-  const mouseRef = useRef({ x: -200, y: -200 });
-  const currentRadiusRef = useRef(DEFAULT_RADIUS);
-  const targetRadiusRef = useRef(DEFAULT_RADIUS);
+  const mouseRef           = useRef({ x: -200, y: -200 });
+  const prevMouseRef       = useRef({ x: -200, y: -200 });
+  const currentRadiusRef   = useRef(DEFAULT_RADIUS);
+  const targetRadiusRef    = useRef(DEFAULT_RADIUS);
+  /* Track last-rendered values so we can skip unchanged frames */
+  const lastRenderedRef    = useRef({ x: -9999, y: -9999, r: -1 });
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
@@ -31,18 +34,28 @@ const Spotlight = () => {
     const loop = () => {
       const { x, y } = mouseRef.current;
       const target = targetRadiusRef.current;
+
+      /* Step the lerp */
       currentRadiusRef.current += (target - currentRadiusRef.current) * LERP_SPEED;
       const r = currentRadiusRef.current;
 
-      const maskValue = `radial-gradient(circle ${r}px at ${x}px ${y}px, black 0%, transparent 65%)`;
-      if (maskRef.current) {
-        maskRef.current.style.webkitMaskImage = maskValue;
-        maskRef.current.style.maskImage = maskValue;
+      const last = lastRenderedRef.current;
+      const movedEnough = Math.abs(x - last.x) > 0.3 || Math.abs(y - last.y) > 0.3;
+      const radiusChanged = Math.abs(r - last.r) > 0.1;
+
+      if (movedEnough || radiusChanged) {
+        const maskValue = `radial-gradient(circle ${r}px at ${x}px ${y}px, black 0%, transparent 65%)`;
+        if (maskRef.current) {
+          maskRef.current.style.webkitMaskImage = maskValue;
+          maskRef.current.style.maskImage = maskValue;
+        }
+        if (glowRef.current) {
+          glowRef.current.style.background =
+            `radial-gradient(circle ${r * 0.65}px at ${x}px ${y}px, rgba(230,57,70,0.1) 0%, transparent 70%)`;
+        }
+        lastRenderedRef.current = { x, y, r };
       }
-      if (glowRef.current) {
-        glowRef.current.style.background =
-          `radial-gradient(circle ${r * 0.65}px at ${x}px ${y}px, rgba(230,57,70,0.1) 0%, transparent 70%)`;
-      }
+
       rafRef.current = requestAnimationFrame(loop);
     };
     rafRef.current = requestAnimationFrame(loop);

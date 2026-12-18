@@ -4,29 +4,35 @@ const LERP = 0.85;
 const DOT_LERP = 0.98;
 const MAGNET_STRENGTH = 0.35;
 const MAX_PULL = 12;
+const MOVE_THRESHOLD = 0.3; // px — skip write if cursor moved less than this
 const interactiveSelectors = ['a', 'button', 'input', 'textarea', 'select', '[role="button"]', '[data-cursor-text]'];
 
 const MagneticCursor = () => {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-  const labelTextRef = useRef<HTMLSpanElement>(null);
-  const labelStateRef = useRef<'hidden' | 'enter' | 'exit'>('hidden');
-  const rafRef = useRef(0);
+  const dotRef        = useRef<HTMLDivElement>(null);
+  const ringRef       = useRef<HTMLDivElement>(null);
+  const labelRef      = useRef<HTMLDivElement>(null);
+  const labelTextRef  = useRef<HTMLSpanElement>(null);
+  const rafRef        = useRef(0);
 
   const mouseX = useRef(-100);
   const mouseY = useRef(-100);
-  const dotX = useRef(-100);
-  const dotY = useRef(-100);
-  const ringX = useRef(-100);
-  const ringY = useRef(-100);
+  const dotX   = useRef(-100);
+  const dotY   = useRef(-100);
+  const ringX  = useRef(-100);
+  const ringY  = useRef(-100);
+
+  /* Last values actually written to the DOM — used for dirty-checking */
+  const lastDotX  = useRef(-9999);
+  const lastDotY  = useRef(-9999);
+  const lastRingX = useRef(-9999);
+  const lastRingY = useRef(-9999);
 
   const [showLabel, setShowLabel] = useState(false);
   const [labelText, setLabelText] = useState('');
-  const labelTarget = useRef('');
-  const hoverTarget = useRef<HTMLElement | null>(null);
+  const labelTarget  = useRef('');
+  const hoverTarget  = useRef<HTMLElement | null>(null);
   const magnetOffset = useRef({ x: 0, y: 0 });
-  const isHover = useRef(false);
+  const isHover      = useRef(false);
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
@@ -35,20 +41,19 @@ const MagneticCursor = () => {
 
       const el = hoverTarget.current;
       if (el) {
-        const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dx = cx - e.clientX;
-        const dy = cy - e.clientY;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const pull = Math.min(dist, MAX_PULL) * MAGNET_STRENGTH;
+        const rect  = el.getBoundingClientRect();
+        const cx    = rect.left + rect.width  / 2;
+        const cy    = rect.top  + rect.height / 2;
+        const dx    = cx - e.clientX;
+        const dy    = cy - e.clientY;
+        const dist  = Math.sqrt(dx * dx + dy * dy);
+        const pull  = Math.min(dist, MAX_PULL) * MAGNET_STRENGTH;
         const angle = Math.atan2(dy, dx);
         magnetOffset.current = {
           x: Math.cos(angle) * pull,
           y: Math.sin(angle) * pull,
         };
 
-        // Magnetic element shift (subtle pull on the target element itself)
         const elPull = Math.min(dist, 6) * 0.3;
         el.style.setProperty('--mx', `${Math.cos(angle) * elPull}px`);
         el.style.setProperty('--my', `${Math.sin(angle) * elPull}px`);
@@ -58,43 +63,50 @@ const MagneticCursor = () => {
       }
     };
 
-    const onMouseDown = () => {
-      if (ringRef.current) ringRef.current.style.borderWidth = '2px';
-    };
-    const onMouseUp = () => {
-      if (ringRef.current) ringRef.current.style.borderWidth = '';
-    };
+    const onMouseDown = () => { if (ringRef.current) ringRef.current.style.borderWidth = '2px'; };
+    const onMouseUp   = () => { if (ringRef.current) ringRef.current.style.borderWidth = ''; };
 
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('mouseup',   onMouseUp);
 
     const loop = () => {
       const mx = mouseX.current + magnetOffset.current.x;
       const my = mouseY.current + magnetOffset.current.y;
 
+      /* --- dot --- */
       dotX.current += (mx - dotX.current) * DOT_LERP;
       dotY.current += (my - dotY.current) * DOT_LERP;
-      if (dotRef.current) {
+      const dotMoved =
+        Math.abs(dotX.current - lastDotX.current) > MOVE_THRESHOLD ||
+        Math.abs(dotY.current - lastDotY.current) > MOVE_THRESHOLD;
+      if (dotMoved && dotRef.current) {
         dotRef.current.style.transform = `translate(${dotX.current}px, ${dotY.current}px)`;
-        dotRef.current.style.opacity = labelTarget.current ? '0' : '1';
+        dotRef.current.style.opacity   = labelTarget.current ? '0' : '1';
+        lastDotX.current = dotX.current;
+        lastDotY.current = dotY.current;
       }
 
+      /* --- ring --- */
       ringX.current += (mx - ringX.current) * LERP;
       ringY.current += (my - ringY.current) * LERP;
-
-      const activeText = labelTarget.current;
-      const ringScale = activeText ? 0.88 : 1;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate(${ringX.current}px, ${ringY.current}px) translate(-50%, -50%) scale(${ringScale})`;
-        ringRef.current.style.borderColor = activeText ? '#E63946' : 'rgba(230,57,70,0.6)';
-        ringRef.current.style.opacity = activeText ? '0.6' : '1';
+      const ringMoved =
+        Math.abs(ringX.current - lastRingX.current) > MOVE_THRESHOLD ||
+        Math.abs(ringY.current - lastRingY.current) > MOVE_THRESHOLD;
+      if (ringMoved && ringRef.current) {
+        const activeText = labelTarget.current;
+        const ringScale  = activeText ? 0.88 : 1;
+        ringRef.current.style.transform    = `translate(${ringX.current}px, ${ringY.current}px) translate(-50%, -50%) scale(${ringScale})`;
+        ringRef.current.style.borderColor  = activeText ? '#E63946' : 'rgba(230,57,70,0.6)';
+        ringRef.current.style.opacity      = activeText ? '0.6' : '1';
+        lastRingX.current = ringX.current;
+        lastRingY.current = ringY.current;
       }
 
-      // Label follows ring position
-      if (labelRef.current && activeText) {
+      /* --- label follows ring --- */
+      if (labelRef.current && labelTarget.current && ringMoved) {
         labelRef.current.style.transform = `translate(${ringX.current}px, ${ringY.current}px) translate(-50%, -50%)`;
-        if (labelTextRef.current) labelTextRef.current.textContent = activeText;
+        if (labelTextRef.current) labelTextRef.current.textContent = labelTarget.current;
       }
 
       rafRef.current = requestAnimationFrame(loop);
@@ -104,7 +116,7 @@ const MagneticCursor = () => {
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('mouseup',   onMouseUp);
       cancelAnimationFrame(rafRef.current);
     };
   }, []);
@@ -119,10 +131,10 @@ const MagneticCursor = () => {
         if (hoverTarget.current && hoverTarget.current !== el) {
           hoverTarget.current.classList.remove('magnet-active');
         }
-        const text = el.getAttribute('data-cursor-text') || 'GO';
+        const text        = el.getAttribute('data-cursor-text') || 'GO';
         labelTarget.current = text;
         hoverTarget.current = el;
-        isHover.current = true;
+        isHover.current     = true;
         setLabelText(text);
         setShowLabel(true);
       }
@@ -134,25 +146,21 @@ const MagneticCursor = () => {
       const el = target.closest(interactiveSelectors.join(',')) as HTMLElement | null;
       if (el && hoverTarget.current === el) {
         const related = e.relatedTarget as HTMLElement | null;
-        if (related && el.contains(related)) {
-          return;
-        }
+        if (related && el.contains(related)) return;
         el.classList.remove('magnet-active');
         labelTarget.current = '';
         hoverTarget.current = null;
-        isHover.current = false;
+        isHover.current     = false;
         setShowLabel(false);
       }
     };
 
     document.addEventListener('mouseover', handleMouseOver);
-    document.addEventListener('mouseout', handleMouseOut);
+    document.addEventListener('mouseout',  handleMouseOut);
     return () => {
       document.removeEventListener('mouseover', handleMouseOver);
-      document.removeEventListener('mouseout', handleMouseOut);
-      if (hoverTarget.current) {
-        hoverTarget.current.classList.remove('magnet-active');
-      }
+      document.removeEventListener('mouseout',  handleMouseOut);
+      if (hoverTarget.current) hoverTarget.current.classList.remove('magnet-active');
     };
   }, []);
 
@@ -199,15 +207,15 @@ const MagneticCursor = () => {
           user-select: none;
           line-height: 1.8;
         }
-        .magnetic-label.in  { animation: label-in 0.15s ease-out forwards; }
-        .magnetic-label.out { animation: label-out 0.12s ease-in forwards; }
+        .magnetic-label.in  { animation: label-in  0.15s ease-out forwards; }
+        .magnetic-label.out { animation: label-out 0.12s ease-in  forwards; }
 
         @keyframes label-in {
           0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.82); }
-          100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+          100% { opacity: 1; transform: translate(-50%, -50%) scale(1);    }
         }
         @keyframes label-out {
-          0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+          0%   { opacity: 1; transform: translate(-50%, -50%) scale(1);    }
           100% { opacity: 0; transform: translate(-50%, -50%) scale(0.82); }
         }
 
@@ -225,7 +233,7 @@ const MagneticCursor = () => {
       `}</style>
 
       <div className="magnetic-wrap">
-        <div ref={dotRef} className="magnetic-dot" />
+        <div ref={dotRef}  className="magnetic-dot" />
         <div ref={ringRef} className="magnetic-ring" style={{ transform: 'translate(-50%, -50%)' }} />
         <div
           ref={labelRef}

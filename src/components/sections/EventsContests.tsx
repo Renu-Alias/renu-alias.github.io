@@ -271,6 +271,8 @@ const EventsContests = () => {
                     src={src}
                     alt={`${activeEvent.name} certificate ${ci + 1}`}
                     className="w-auto max-h-[70vh] object-contain rounded-lg"
+                    loading="lazy"
+                    decoding="async"
                   />
                 ))}
               </div>

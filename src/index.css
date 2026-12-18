@@ -106,6 +106,66 @@ img {
   content-visibility: auto;
 }
 
+/* GPU-composite hints for animation-heavy elements */
+
+/* Skill nodes float on a continuous animation — promote to their own layer */
+.skill-node {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Framer Motion cards do 3-D tilt on hover — keep them on the compositor */
+.group.rounded-2xl {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Scroll progress bar only ever scales on the X axis */
+.origin-left {
+  will-change: transform;
+}
+
+/* The carousel track scrolls horizontally — tell the browser in advance */
+.overflow-x-auto {
+  will-change: scroll-position;
+}
+
+/* Fixed-position overlays (cursor, spotlight, grain) — don't repaint the rest */
+.fixed {
+  transform: translateZ(0);
+}
+
+/* GPU-composite hints for animation-heavy elements */
+
+/* Skill nodes float on a continuous animation — promote to their own layer */
+.skill-node {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Framer Motion cards do 3-D tilt on hover — keep them on the compositor */
+.group.rounded-2xl {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Scroll progress bar only ever scales on the X axis */
+.origin-left {
+  will-change: transform;
+}
+
+/* The carousel track scrolls horizontally — tell the browser in advance */
+.overflow-x-auto {
+  will-change: scroll-position;
+}
+
+/* Fixed-position overlays (cursor, spotlight, grain) — don't repaint the rest */
+.fixed {
+  transform: translateZ(0);
+}
+
 /* Reduce motion for users who prefer it */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

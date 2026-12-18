@@ -130,6 +130,9 @@ const Hero = () => (
         className="absolute bottom-0 left-1/2 z-[60] pointer-events-none select-none"
         style={{ height: 'auto', width: 'auto', maxHeight: '68dvh', transform: 'translateX(calc(-50% - 2rem))', transformOrigin: 'bottom center' }}
         draggable={false}
+        // @ts-ignore — fetchpriority is a valid HTML attribute not yet in React's types
+        fetchpriority="high"
+        decoding="sync"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1.2, delay: 0, ease: [0.16, 1, 0.3, 1] }}
@@ -169,6 +172,9 @@ const Hero = () => (
           alt=""
           className="pointer-events-none select-none w-auto h-full max-h-[55dvh] object-contain"
           draggable={false}
+          // @ts-ignore — fetchpriority is a valid HTML attribute not yet in React's types
+          fetchpriority="high"
+          decoding="sync"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
