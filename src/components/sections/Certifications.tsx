@@ -163,7 +163,7 @@ const Certifications = () => {
                   whileHover={{ x: 4 }}
                   transition={{ duration: 0.2, ease: 'easeOut' }}
                 >
-                  â†’
+                  →
                 </motion.span>
               </motion.button>
             </Card>
