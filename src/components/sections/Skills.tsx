@@ -20,10 +20,10 @@ import htmlLogo from '../../assets/logos/html5.svg';
 import cssLogo from '../../assets/logos/css.svg';
 import reactLogo from '../../assets/logos/react.svg';
 import mongodbLogo from '../../assets/logos/mongodb.svg';
-import githubLogo from '../../assets/logos/github.svg';
+import githubLogo from '../../assets/logos/github-light.svg';
 import figmaLogo from '../../assets/logos/figma.svg';
 import jupyterLogo from '../../assets/logos/jupyter.svg';
-import awsLogo from '../../assets/logos/aws.svg';
+import awsLogo from '../../assets/logos/aws-mono.svg';
 import googleCloudLogo from '../../assets/logos/googlecloud.svg';
 
 const importedLogos: Record<string, string> = {
@@ -51,6 +51,8 @@ const importedLogos: Record<string, string> = {
   AWS: awsLogo,
   GCP: googleCloudLogo
 };
+
+const monochromeLightLogos = new Set(['AWS', 'GitHub']);
 
 type CategoryId = 'languages' | 'frameworks' | 'databases' | 'tools' | 'infrastructure' | 'soft';
 
@@ -195,7 +197,10 @@ const SkillLogo = ({ name, active }: { name: string; active: boolean }) => {
         aria-hidden="true"
         draggable={false}
         className="h-full w-full object-contain"
-        style={{ opacity: muted }}
+        style={{
+          opacity: muted,
+          filter: monochromeLightLogos.has(name) ? 'brightness(0) invert(0.96)' : undefined
+        }}
       />
     );
   }
